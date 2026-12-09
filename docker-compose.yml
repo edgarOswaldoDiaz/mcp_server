@@ -17,44 +17,8 @@ services:
       - interoperability
     restart: unless-stopped
 
-  rustfs_storage:
-    image: python:3.10-slim
-    container_name: rustfs_secure_node
-    command: sleep infinity
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    deploy:
-      resources:
-        limits:
-          cpus: '2.0'
-          memory: 4G
-    environment:
-      - MINIO_ROOT_USER_FILE=/run/secrets/s3_admin_user
-      - MINIO_ROOT_PASSWORD_FILE=/run/secrets/s3_admin_password
-    volumes:
-      - rustfs_data:/data
-    networks:
-      - isolated_agent_net
-    secrets:
-      - s3_admin_user
-      - s3_admin_password
-
 networks:
-  isolated_agent_net:
-    driver: bridge
-    internal: true
   agent-network:
     driver: bridge
   interoperability:
     external: true
-
-volumes:
-  rustfs_data:
-    driver: local
-
-secrets:
-  s3_admin_user:
-    file: ./config/s3_user.txt
-  s3_admin_password:
-    file: ./config/s3_password.txt
