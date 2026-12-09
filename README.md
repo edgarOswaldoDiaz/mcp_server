@@ -29,7 +29,7 @@ Antes de empezar a preparar el entorno, asegúrate de tener en tu equipo:
 
 ---
 
-## Organización de la Cocina (Estructura del Repositorio)
+## Estructura del Repositorio
 
 El proyecto está organizado en **12 carpetas estándar**, cada una con su propio `README.md` interno que explica su función:
 
@@ -50,7 +50,7 @@ El proyecto está organizado en **12 carpetas estándar**, cada una con su propi
 
 ---
 
-## Preparación Paso a Paso (Instalación y Despliegue)
+## Instalación y Despliegue
 
 Sigue esta secuencia en orden para dejar el Agente A2A funcionando:
 
@@ -62,20 +62,20 @@ cd mcp_server
 git checkout A2A-para-implementacion
 ```
 
-### Paso 2: Preparar los condimentos (Variables de entorno)
+### Paso 2: Variables de entorno
 Copia la plantilla `.env.example` para crear tu archivo `.env` local y ajusta las URLs o credenciales según tu entorno:
 ```bash
 cp .env.example .env
 ```
 *(En PowerShell de Windows puedes usar: `Copy-Item .env.example .env`)*.
 
-### Paso 3: Encender el horno (Levantar contenedores con Docker)
+### Paso 3: Levantar contenedores con Docker
 Construye las imágenes y levanta los servicios en segundo plano usando `docker-compose.yml`:
 ```bash
 docker compose up -d --build
 ```
 
-### Paso 4: Verificar que el platillo esté listo (Estado de servicios)
+### Paso 4: Estado de servicios
 Comprueba que los contenedores estén activos y sin errores en los logs:
 ```bash
 docker compose ps
@@ -92,7 +92,7 @@ uvicorn src.main:app --host 0.0.0.0 --port 8000
 
 ---
 
-## Control de Calidad (Guía de Pruebas)
+## Guía de Pruebas
 
 Para comprobar que cada capa del Agente A2A responde correctamente antes de presentar o integrar, ejecuta estas verificaciones en orden. *(Para ver el detalle técnico de cada caso de prueba, consulta [`GUIA_PRUEBAS.md`](GUIA_PRUEBAS.md)).*
 
@@ -130,7 +130,7 @@ Comando para correr toda la suite:
 pytest tests/ -v
 ```
 
-### 4. Prueba de degustación final (Flujo real E2E)
+### 4. Flujo real E2E
 Con los contenedores arriba, lanza una consulta de extremo a extremo contra el agente:
 ```bash
 python scripts/e2e_agente.py
