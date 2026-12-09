@@ -17,7 +17,7 @@ Implementación del **Agente Inteligente A2A (Agent-to-Agent)** diseñado para r
 
 ---
 
-## Ingredientes (Requisitos Previos)
+## Requisitos Previos
 
 Antes de empezar a preparar el entorno, asegúrate de tener en tu equipo:
 
