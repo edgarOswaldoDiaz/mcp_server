@@ -1,4 +1,4 @@
-# Agente A2A — Guía de Implementación (Equipo B)
+# Agente A2A — Guía de Implementación 
 
 Implementación del **Agente Inteligente A2A (Agent-to-Agent)** diseñado para responder consultas en lenguaje natural de forma privada, segura y reproducible, conectando un modelo de lenguaje local (**Ollama / Llama 3.2**) con almacenamiento aislado (**RustFS**) y comunicación autenticada hacia el servidor MCP (**OAuth 2.0 + DPoP**).
 
