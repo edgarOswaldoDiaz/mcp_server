@@ -4,7 +4,7 @@ Permite que los agentes de inteligencia artificial consulten información, utili
 
 ---
 
-## Propósito: ¿Por qué existe este proyecto?
+## Propósito del proyecto en la integración de datos
 
 Llevar la inteligencia artificial más allá de un chat básico y ponerla a trabajar con información real suele encontrarse con obstáculos frecuentes: cada integración se arma por separado, no siempre queda claro quién puede acceder a qué dato y unir el trabajo de distintas partes puede volverse complejo con el tiempo.
 
@@ -12,7 +12,7 @@ El propósito de este proyecto es ofrecer una base ordenada, clara y desacoplada
 
 ---
 
-## ¿Qué es?
+## Fundamentos de la arquitectura del sistema
 
 Para comprenderlo, un **agente de inteligencia artificial** es un componente capaz de analizar una petición, determinar qué necesita y ejecutar acciones; un **servidor MCP** es el punto de coordinación que expone herramientas y accesos de manera organizada y segura; y **RustFS** es el sistema de almacenamiento donde se guardan y recuperan archivos de forma rápida y eficiente.
 
@@ -20,7 +20,7 @@ En conjunto, **MCP Server** actúa como la capa intermedia que enlaza a los agen
 
 ---
 
-## ¿Cómo funciona? 
+## Flujo operativo de comunicación
 
 El flujo se divide en tres etapas sencillas donde cada componente cumple un rol específico:
 
@@ -28,7 +28,7 @@ El flujo se divide en tres etapas sencillas donde cada componente cumple un rol 
 * **2. Coordinación y validación en el servidor:** El servidor MCP recibe la solicitud, comprueba que existan los permisos necesarios y la dirige hacia la herramienta o función indicada.
 * **3. Respuesta y gestión de archivos:** El sistema de almacenamiento (**RustFS**) guarda, ubica y entrega la información de manera ágil y ordenada para que el servidor devuelva el resultado al agente y este complete la tarea.
 
-> **[ESPACIO PARA DIAGRAMA]**  
+![Flujo operativo del Servidor MCP](assets/img/FlujoMcp.jpeg)  
 
 ---
 
