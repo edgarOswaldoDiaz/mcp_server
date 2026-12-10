@@ -1,137 +1,41 @@
-# Agente A2A — Guía de Implementación 
+# Agente A2A — Puente seguro y modular entre lenguaje natural y datos reales
 
-Implementación del **Agente Inteligente A2A (Agent-to-Agent)** diseñado para responder consultas en lenguaje natural de forma privada, segura y reproducible, conectando un modelo de lenguaje local (**Ollama / Llama 3.2**) con almacenamiento aislado (**RustFS**) y comunicación autenticada hacia el servidor MCP (**OAuth 2.0 + DPoP**).
-
-> **Alcance de esta rama (`A2A-para-implementacion`):** Contiene únicamente la arquitectura, código fuente, configuraciones y pruebas correspondientes al **Equipo B (Agente A2A)**, evitando duplicar la documentación y servicios propios del **Equipo A (Servidor MCP)**.
+Permite que los usuarios y sistemas consulten información en lenguaje natural, utilicen herramientas y trabajen con datos reales bajo controles de seguridad multicapa, ejecutando el razonamiento de forma local y evitando conexiones improvisadas.
 
 ---
 
-## ¿Qué problema resuelve esta solución y por qué está diseñada así?
+## Propósito del proyecto en la integración de datos
 
-* **Privacidad total sin depender de la nube:** El procesamiento en lenguaje natural corre de forma local mediante **Ollama (`Llama 3.2`)**, evitando que datos sensibles salgan hacia APIs externas.
-* **Seguridad multicapa desde el diseño:**
-  * **Validación de entrada:** Bloquea consultas destructivas o maliciosas (como intentos de borrar tablas o rutas no autorizadas) antes de que lleguen a ejecutarse.
-  * **Autenticación criptográfica (OAuth 2.0 + DPoP):** Cada petición entre el Agente A2A y el servidor MCP va firmada con llaves efímeras (ECDSA P-256), impidiendo que un token interceptado pueda reutilizarse.
-* **Aislamiento de infraestructura y almacenamiento (RustFS + Docker):** Los contenedores operan en redes internas aisladas, con privilegios restringidos (`no-new-privileges`) y límites de recursos para contener cualquier fallo.
-* **Reproducibilidad inmediata ("llave en mano"):** Cualquier integrante o evaluador puede levantar el entorno completo y verificar su funcionamiento mediante scripts automatizados de prueba en minutos.
+Llevar un modelo de lenguaje más allá de un chat básico y ponerlo a trabajar con información real suele encontrarse con obstáculos frecuentes: cada integración se arma por separado, existe el riesgo de exponer datos sensibles hacia servicios externos en la nube y no siempre queda claro qué consultas están permitidas o quién tiene autorización para ejecutar cada operación.
+
+El propósito de este proyecto es ofrecer una base ordenada, privada y desacoplada para conectar solicitudes en lenguaje natural con herramientas y recursos de datos de forma confiable. De este modo, es posible avanzar en casos de uso reales, validar cada instrucción antes de ejecutarla y hacer crecer el sistema sin empezar desde cero ni depender de un bloque rígido difícil de modificar.
 
 ---
 
-## Requisitos Previos
+## Fundamentos de la arquitectura del sistema
 
-Antes de empezar a preparar el entorno, asegúrate de tener en tu equipo:
+Para comprenderlo, el **Agente A2A y su Orquestador** (construidos en Python con **FastAPI**) son los componentes encargados de recibir la petición, aplicar controles de seguridad de entrada y coordinar los pasos necesarios; **Ollama (`Llama 3.2`)** es el motor de lenguaje local donde se interpretan y estructuran las consultas sin que los datos salgan de la infraestructura propia; y **OAuth 2.0 + DPoP** es el mecanismo criptográfico que firma cada solicitud con llaves efímeras (ECDSA P-256) para impedir el uso indebido de tokens.
 
-1. **Git** para clonar el repositorio y cambiar a la rama `A2A-para-implementacion`.
-2. **Docker** y **Docker Compose** instalados y en ejecución.
-3. **Python 3.11 o superior** (para generar llaves, tokens y correr pruebas locales).
-4. **Ollama** instalado con el modelo `llama3.2` descargado (`ollama pull llama3.2`).
-5. **Archivo de configuración `.env`** (se prepara en el Paso 2 a partir de `.env.example`).
+En conjunto, el **Agente A2A** actúa como la capa inteligente de interpretación y control que enlaza al usuario con las herramientas expuestas por el **Servidor MCP** y el almacenamiento aislado en **RustFS**. Al separar responsabilidades dentro de contenedores Docker con redes internas aisladas y políticas estrictas, permite que cada parte evolucione con orden y que el sistema pueda replicarse o adaptarse sin enredos.
 
 ---
 
-## Estructura del Repositorio
+## Flujo operativo de comunicación
 
-El proyecto está organizado en **12 carpetas estándar**, cada una con su propio `README.md` interno que explica su función:
+El flujo se divide en tres etapas sencillas donde cada componente cumple un rol específico:
 
-| Carpeta | Función dentro del Proyecto |
-| :--- | :--- |
-| **`assets/`** | Almacena archivos estáticos y recursos adicionales como imágenes y documentos. |
-| **`config/`** | Contiene los archivos de configuración del proyecto, incluyendo configuraciones de logs y políticas de acceso. |
-| **`notebooks/`** | Contiene los notebooks de Jupyter para exploración de datos, preprocesamiento, entrenamiento y evaluación de modelos. |
-| **`src/`** | Contiene el código fuente del proyecto (`main.py`, `orchestrator.py`, `agente_llm.py`, `dpop_auth.py`, `mcp_service.py`, `schemas.py`). |
-| **`tests/`** | Contiene las pruebas unitarias y de integración para asegurar la funcionalidad y calidad del código. |
-| **`scripts/`** | Contiene scripts de automatización para generar llaves/tokens, validar pruebas y ejecutar flujos E2E. |
-| **`pipelines/`** | Contiene las canalizaciones para el preprocesamiento de datos, entrenamiento del modelo y predicciones. |
-| **`deployment/`** | Contiene los scripts y configuraciones para el despliegue del modelo ya sea en Docker, Kubernetes, Terraform o Ansible. |
-| **`monitoring/`** | Contiene los scripts y herramientas para la monitorización del modelo en producción. |
-| **`ci/cd/`** | Contiene las configuraciones y scripts para integración continua (CI) y despliegue continuo (CD) con GitLab CI. |
-| **`frontend/`** | Contiene el código del front-end del proyecto, con configuraciones de Webpack y dependencias. |
-| **`models/`** | Almacena los modelos entrenados y sus hiperparámetros de entrenamiento. |
+1. **Solicitud y validación del agente:** El usuario envía una petición en lenguaje natural acompañada de su token de acceso; el Agente A2A valida el esquema de entrada y bloquea consultas destructivas o rutas no autorizadas antes de procesarlas.
+2. **Razonamiento local y firma criptográfica:** El orquestador consulta al modelo local **Ollama (`Llama 3.2`)** para interpretar la tarea y genera una prueba criptográfica **OAuth 2.0 + DPoP** vinculada a su llave privada para autenticarse ante el Servidor MCP.
+3. **Coordinación, respuesta y gestión de archivos:** El Servidor MCP verifica la firma DPoP y los permisos de acceso sobre **RustFS**, recupera o gestiona la información de manera ágil y ordenada, y devuelve el resultado para que el Agente A2A entregue una respuesta clara al usuario.
 
 ---
 
-## Instalación y Despliegue
+## ¿Dónde seguir indagando si quieres implementarlo?
 
-Sigue esta secuencia en orden para dejar el Agente A2A funcionando:
+Si este planteamiento resulta útil para lo que deseas construir o integrar, puedes revisar cada apartado en la carpeta `assets/docs/` para profundizar con calma:
 
-### Paso 1: Obtener el código de la rama limpia
-Clona el repositorio en tu computadora y ubícate en la rama de implementación:
-```bash
-git clone <URL_DEL_REPOSITORIO>
-cd mcp_server
-git checkout A2A-para-implementacion
-```
-
-### Paso 2: Variables de entorno
-Copia la plantilla `.env.example` para crear tu archivo `.env` local y ajusta las URLs o credenciales según tu entorno:
-```bash
-cp .env.example .env
-```
-*(En PowerShell de Windows puedes usar: `Copy-Item .env.example .env`)*.
-
-### Paso 3: Levantar contenedores con Docker
-Construye las imágenes y levanta los servicios en segundo plano usando `docker-compose.yml`:
-```bash
-docker compose up -d --build
-```
-
-### Paso 4: Estado de servicios
-Comprueba que los contenedores estén activos y sin errores en los logs:
-```bash
-docker compose ps
-docker compose logs -f
-```
-Si prefieres correr el agente de forma local sin contenedor para depurar código:
-```bash
-python -m venv .venv
-# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
-# Linux / macOS:        source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn src.main:app --host 0.0.0.0 --port 8000
-```
-
----
-
-## Guía de Pruebas
-
-Para comprobar que cada capa del Agente A2A responde correctamente antes de presentar o integrar, ejecuta estas verificaciones en orden. *(Para ver el detalle técnico de cada caso de prueba, consulta [`GUIA_PRUEBAS.md`](GUIA_PRUEBAS.md)).*
-
-### 1. Preparar llaves y tokens de prueba
-Genera las llaves criptográficas y el token de autenticación A2A:
-```bash
-python scripts/generate_test_keys.py
-python scripts/generate_a2a_token.py
-```
-
-### 2. Ejecutar la batería automática de QA
-* **En Windows (PowerShell):**
-  ```powershell
-  .\scripts\ejecutar_qa.ps1
-  ```
-* **En Linux / macOS / Git Bash:**
-  ```bash
-  bash scripts/probar_agente.sh
-  ```
-
-### 3. Probar cada capa por separado con `pytest`
-Si necesitas revisar un componente específico, ejecuta su archivo correspondiente:
-
-| Qué se prueba | Archivo en `tests/` | Qué garantiza |
-| :--- | :--- | :--- |
-| **Conectividad** | `tests/test_conectividad.py` | Que el agente responda y enlace con los servicios internos. |
-| **Rutas seguras** | `tests/test_rutas_seguras.py` | Que se bloqueen intentos de *path traversal* o lectura fuera de directorio. |
-| **Seguridad y DPoP** | `tests/test_seguridad.py` | Que se rechacen tokens inválidos o peticiones sin firma DPoP correcta. |
-| **Seguridad del LLM** | `tests/test_agente_llm_security.py` | Que el modelo no ejecute instrucciones maliciosas ni consultas destructivas. |
-| **Formato de respuesta** | `tests/test_agente_respuesta.py` | Que el orquestador entregue salidas limpias y estructuradas. |
-| **Flujo completo (E2E)** | `tests/test_integracion_e2e.py` | Que toda la cadena (Cliente → A2A → OAuth/DPoP → Herramientas) funcione de punta a punta. |
-
-Comando para correr toda la suite:
-```bash
-pytest tests/ -v
-```
-
-### 4. Flujo real E2E
-Con los contenedores arriba, lanza una consulta de extremo a extremo contra el agente:
-```bash
-python scripts/e2e_agente.py
-```
+1. [Visión General del Proyecto](assets/docs/01-vision-general.md) — Contexto completo, propósito, alcance técnico y razones prácticas para adoptarlo.
+2. [Requisitos Previos](assets/docs/02-requisitos-previos.md) — Herramientas, versiones de software, modelo local y archivos base necesarios antes de iniciar.
+3. [Estructura del Repositorio](assets/docs/03-estructura-repositorio.md) — Organización interna del proyecto en 12 carpetas estándar y función de cada archivo.
+4. [Instalación y Despliegue](assets/docs/04-instalacion-despliegue.md) — Secuencia paso a paso para clonar la rama, configurar `.env` y levantar los contenedores en Docker o en local.
+5. [Guía de Pruebas](assets/docs/05-guia-pruebas.md) — Procedimiento para generar credenciales de prueba y validar conectividad, seguridad, LLM y flujo completo (E2E).
