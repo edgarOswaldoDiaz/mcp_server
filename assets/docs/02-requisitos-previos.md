@@ -2,7 +2,7 @@
 
 Antes de empezar a preparar el entorno, asegúrate de tener en tu equipo:
 
-1. **Git** para clonar el repositorio y cambiar a la rama `A2A-para-implementacion`.
+1. **Git** para clonar el repositorio y cambiar a la rama `A2A`.
 2. **Docker y Docker Compose** instalados y en ejecución.
 3. **Python 3.11 o superior** (para generar llaves, tokens y correr pruebas locales).
 4. **Ollama** instalado con el modelo `llama3.2` descargado:
