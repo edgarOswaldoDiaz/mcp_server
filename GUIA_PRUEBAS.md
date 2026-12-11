@@ -4,9 +4,9 @@ Tres servicios, cada uno en su propia rama y su propio `docker-compose`. Ninguno
 
 | Servicio | Rama | Qué hace |
 |---|---|---|
-| Almacenamiento (RustFS; MinIO es equivalente) | `almacenamiento-rustfs` (MinIO: `Almacenamiento-MinIO`) | Guarda los datos sintéticos y aplica los permisos por bucket |
+| Almacenamiento (RustFS; MinIO es equivalente) | `almacenamiento-rustfs` | Guarda los datos sintéticos y aplica los permisos por bucket |
 | Servidor MCP | `oauth-dpop-integracion` (PR #2) | Entrega herramientas de **solo lectura**; exige OAuth 2.0 + DPoP |
-| Agente A2A | `A2A` | Recibe tareas (`leer <ruta>`) y las ejecuta contra el MCP |
+| Agente A2A | `A2A-para-implementacion` | Recibe tareas (`leer <ruta>`) y las ejecuta contra el MCP |
 
 ```
 agente A2A --(OAuth 2.0 + DPoP)--> MCP --(cuenta lector-confidencial)--> RustFS / MinIO
@@ -17,7 +17,7 @@ escritura y cualquier lectura fuera de `datos-confidenciales`.
 
 ## Estado de verificación
 
-- **Probado** (equipo de Brandon, Docker en WSL2): RustFS con las 9 piezas `init`, las 8 pruebas de permisos, carga de datos, MCP apuntando a RustFS, y el agente leyendo de punta a punta (`TASK_STATE_COMPLETED`).
+- **Probado** en entorno Docker (WSL2): RustFS con las 9 piezas `init`, las 8 pruebas de permisos, carga de datos, MCP apuntando a RustFS, y el agente leyendo de punta a punta (`TASK_STATE_COMPLETED`).
 - **Probado** con servicios simulados: `scripts/probar_agente.sh` (6 de 6).
 - **No probado desde cero** en una máquina limpia: el orden completo de esta guía. Si algo falla, anota el paso y el mensaje.
 
@@ -49,11 +49,11 @@ Esperado: `RESULTADO: TODO CORRECTO` (8 casos `PASA`).
 
 ## 2. MCP (rama `oauth-dpop-integracion`)
 
-La rama `A2A` ya no trae el código del MCP. Clona la rama del Equipo A en **otra carpeta** y haz ahí estos pasos (el `.env` de abajo va dentro de esa carpeta):
+Esta rama ya no trae el código del servidor MCP integrado. Clona la rama `oauth-dpop-integracion` del repositorio en **otra carpeta** y ejecuta ahí estos pasos (el `.env` de abajo va dentro de esa carpeta):
 
 ```bash
-git clone -b oauth-dpop-integracion https://github.com/edgarOswaldoDiaz/mcp_server mcp_equipo_a
-cd mcp_equipo_a
+git clone -b oauth-dpop-integracion [https://github.com/edgarOswaldoDiaz/mcp_server.git](https://github.com/edgarOswaldoDiaz/mcp_server.git) mcp_server_mcp
+cd mcp_server_mcp
 ```
 
 En `deployment/compose/.env` (nunca se sube a git) define `MCP_JWT_SECRET`, `MCP_REFRESH_SECRET`, `MCP_AUTH_USERNAME`,
@@ -65,7 +65,7 @@ docker volume create mcp-a2a-token        # el compose lo declara externo (resto
 docker compose -f deployment/compose/docker-compose.yml up -d --build mcp-server
 ```
 
-## 3. Agente (rama `A2A`)
+## 3. Agente (rama `A2A-para-implementacion`)
 
 En `.env`: `API_KEY` (la clave de entrada del agente: invéntala con `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`; **sin ella el agente no arranca**), `MCP_USERNAME` y `MCP_PASSWORD` (los mismos `MCP_AUTH_*` del MCP).
 
