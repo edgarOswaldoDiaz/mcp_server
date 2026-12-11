@@ -2,7 +2,7 @@
 
 Sigue esta secuencia en orden para dejar el **Agente A2A** funcionando:
 
-## Paso 1: Obtener el código 
+## Paso 1: Obtener código 
 
 Clona el repositorio en tu computadora y ubícate en la rama de implementación:
 
