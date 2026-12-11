@@ -29,3 +29,13 @@ Puntos de enlace contextuales expuestos vía URIs:
 
 ## 3. Prompts (Plantillas de Contexto)
 * **`system_diagnostic`**: Plantilla guiada para solicitar una inspección del estado y herramientas activas del servidor.
+
+---
+
+## Referencias
+
+> Model Context Protocol. (s.f.). *Server concepts: Tools, Resources, and Prompts*. https://modelcontextprotocol.io/docs/learn/server-concepts
+
+> PrefectHQ. (s.f.). *FastMCP Documentation: Tools, Resources, and Prompts*. https://gofastmcp.com/servers/tools
+
+> DuckDB Foundation. (s.f.). *DuckDB Security and Configuration Reference*. https://duckdb.org/docs/stable/operations_manual/securing_duckdb/overview

@@ -100,3 +100,13 @@ Nota: con `curl` simple no se puede probar `/oauth/token`, porque exige una prue
 - Hay un solo usuario de agente.
 - `auth-init`, `token-init` e `integration-tests` del compose usan el esquema anterior y están obsoletos.
 - El compose publica el puerto `8000:8000` en todas las interfaces; si el MCP solo lo usan contenedores, cámbialo a `127.0.0.1:8000:8000`.
+
+---
+
+## Referencias
+
+> Docker. (s.f.). *Overview of Docker CI/CD and automated builds*. https://docs.docker.com/build/ci/
+
+> GitLab. (s.f.). *GitLab CI/CD YAML syntax reference*. https://docs.gitlab.com/ci/yaml/
+
+> Docker. (s.f.). *Networking with standalone containers and user-defined networks*. https://docs.docker.com/network/
